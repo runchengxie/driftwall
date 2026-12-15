@@ -1,5 +1,9 @@
 # Driftwall
 
+This fork adds [ESA/Webb HD](docs/SOURCES.md#esawebb-hd). Build this checkout with the .NET 10 SDK
+and select **ESA/Webb HD** in **Browse**. The upstream release linked below does not include
+this source. Disable automatic upstream updates if you want to keep the fork installed.
+
 A desktop wallpaper switcher for Windows that pulls photos from the web and your own folders, on a
 schedule you choose, across as many monitors as you have.
 
@@ -17,7 +21,7 @@ at [projectmax-org.github.io/driftwall](https://projectmax-org.github.io/driftwa
 
 **Photos from anywhere**
 Wallhaven, Bing's daily wallpaper, Unsplash, Pexels, Pixabay, Flickr, Reddit, NASA's Astronomy
-Picture of the Day, any RSS/Atom photo feed, and folders on your own computer. Mix as many as you
+Picture of the Day, ESA/Webb HD, any RSS/Atom photo feed, and folders on your own computer. Mix as many as you
 like — each source gets a weight that controls how often it comes up.
 
 **Three ways to choose**

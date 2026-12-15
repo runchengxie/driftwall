@@ -1,6 +1,6 @@
 # Photo sources and their terms
 
-Driftwall pulls photos from eleven places. Their licensing is **not** uniform, and that matters more
+Driftwall pulls photos from twelve places. Their licensing is **not** uniform, and that matters more
 for a paid product than it does for a personal tool. This page is the summary you need before a
 commercial release.
 
@@ -16,6 +16,7 @@ The app surfaces the same information in **Settings → Your sources**, and anyt
 | **Wallhaven** | Optional | Community uploads; per-image licence usually unknown | ⚠️ Fine as a user's own wallpaper. Never redistribute. Source page is always linked. |
 | **Bing daily** | None | Microsoft licenses these for **personal desktop wallpaper only** | ⚠️ The app's own use is exactly what's permitted. Must never be exported, shared or resold. |
 | **NASA APOD** | Optional | Generally public domain | ✅ Clear. Some entries are photographer-copyrighted; the app shows the credit. |
+| **ESA/Webb HD** | None | [ESA/Webb terms](https://esawebb.org/copyright/), usually CC BY 4.0 | Keep the full credit with the photo and check its individual page for exceptions. |
 | **RSS feeds** | None | Depends entirely on the feed | ⚠️ Whatever the feed says. The app makes no licence claim. |
 | **Local folder** | None | Your own files | ✅ Nothing leaves the machine. |
 | **My collections** | None | Inherits the original source's terms | ✅ |
@@ -76,3 +77,23 @@ public sealed class ExampleSource : PhotoSourceBase
 
 Then add it to the list in `SourceRegistry`'s constructor and add a row to `ProviderTermsTable`.
 Implementations must be stateless — one instance is shared by the whole app.
+
+## ESA/Webb HD
+
+In **Browse**, pick **ESA/Webb HD**. To use it for rotation, add it to your sources. Select the
+option to span one picture across all monitors if you want a single panorama. For a dedicated
+Webb rotation, disable other sources and any competing wallpaper timer. The existing Webb RSS
+feed is still available separately.
+
+The provider samples the first two [gallery pages](https://esawebb.org/images/). It checks the
+screen orientation and the configured minimum resolution, skips images over 125 megapixels,
+and uses titles to filter out likely diagrams and annotated images. The filter can miss labels.
+Each batch includes up to six photos. Two detail pages at a time supply credits and confirm
+that a large JPEG is listed. Photos without either are skipped. Thumbnails and previews are
+only for browsing. No TIFF fallback is attempted.
+
+Keep attribution enabled. Open the source page for the full credit and any image-specific
+restrictions before sharing. Gallery markup or file paths may change.
+
+Run `dotnet run --project tools/SelfTest -c Release -- --webb` for the offline provider tests.
+Running SelfTest without arguments also exercises the live desktop wallpaper API.

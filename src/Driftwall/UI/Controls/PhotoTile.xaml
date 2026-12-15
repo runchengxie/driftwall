@@ -48,6 +48,25 @@
                       HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
 
+            <!-- Keep the original ESA credit visible even before the pointer enters the tile. -->
+            <TextBlock Text="{Binding Photo.AuthorName}" TextWrapping="Wrap"
+                       Background="#CB000000" Foreground="White" Padding="8,4"
+                       VerticalAlignment="Bottom" FontSize="11" IsHitTestVisible="False">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Photo.ProviderId}" Value="webb">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsMouseOver, ElementName=Root}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
             <!-- Hover overlay -->
             <Grid x:Name="Overlay" Opacity="0">
                 <Border CornerRadius="13" Background="{StaticResource Brush.PhotoScrim}" />
@@ -58,7 +77,7 @@
                                TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{Binding Credit}"
                                Foreground="#CCFFFFFF" FontSize="11"
-                               TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                               TextWrapping="Wrap" Margin="0,1,0,0" />
 
                     <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
                         <Button x:Name="SetButton" Style="{StaticResource Button.Accent}"
