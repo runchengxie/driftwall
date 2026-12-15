@@ -71,6 +71,20 @@
             <Grid x:Name="Overlay" Opacity="0">
                 <Border CornerRadius="13" Background="{StaticResource Brush.PhotoScrim}" />
 
+                <Button HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9" Panel.ZIndex="1" Click="OnCrop"
+                        Content="Crop" Padding="10,3" ToolTip="Adjust the Webb photo across your screens">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource Button.Base}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Photo.ProviderId}" Value="webb">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
                 <StackPanel VerticalAlignment="Bottom" Margin="11,0,11,10">
                     <TextBlock Text="{Binding Title}"
                                Foreground="White" FontSize="12.5" FontWeight="SemiBold"

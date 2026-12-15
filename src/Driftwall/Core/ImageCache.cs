@@ -25,6 +25,8 @@ public sealed class ImageCache
     private static readonly TimeSpan StallTimeout = TimeSpan.FromSeconds(30);
 
     private readonly ConcurrentDictionary<string, Task<string?>> _inFlight = new(StringComparer.Ordinal);
+    // Avoid paying the same TIFF timeout during size checks, rendering and prefetch.
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _retryOriginal = new();
     private readonly HttpClient _http;
     private readonly SemaphoreSlim _downloadLimit;
 
@@ -42,7 +44,35 @@ public sealed class ImageCache
 
     /// <summary>Resolves a photo to a local file, downloading it if necessary. Null when unavailable.</summary>
     public Task<string?> GetFullAsync(PhotoItem photo, CancellationToken ct) =>
-        ResolveAsync(photo, photo.FullUrl ?? photo.PreviewUrl ?? photo.ThumbnailUrl, Paths.ImageCacheDirectory, ct);
+        GetFullInAsync(photo, Paths.ImageCacheDirectory, ct);
+
+    internal async Task<string?> GetFullInAsync(PhotoItem photo, string directory, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (photo.ProviderId == "webb" && photo.OriginalTiffUrl is { } original &&
+            (!_retryOriginal.TryGetValue(original, out var retry) || retry <= DateTimeOffset.UtcNow ||
+             photo.FullUrl == original || File.Exists(PathFor(original, directory))))
+        {
+            using var budget = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            budget.CancelAfter(TimeSpan.FromSeconds(90));
+            try
+            {
+                var path = await ResolveAsync(photo, original, directory, budget.Token).ConfigureAwait(false);
+                if (path is not null)
+                {
+                    _retryOriginal.TryRemove(original, out _);
+                    return path;
+                }
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
+            ct.ThrowIfCancellationRequested();
+            if (photo.FullUrl == original) return null;
+            _retryOriginal[original] = DateTimeOffset.UtcNow.AddMinutes(20);
+        }
+
+        return await ResolveAsync(photo, photo.FullUrl ?? photo.PreviewUrl ?? photo.ThumbnailUrl,
+            directory, ct).ConfigureAwait(false);
+    }
 
     /// <summary>Resolves a photo's grid thumbnail to a local file.</summary>
     public Task<string?> GetThumbnailAsync(PhotoItem photo, CancellationToken ct) =>
@@ -108,6 +138,9 @@ public sealed class ImageCache
                 return null;
             }
 
+            bool webb = photo.ProviderId == "webb" && (url == photo.FullUrl || url == photo.OriginalTiffUrl);
+            long maxWebbBytes = Math.Min(MaxBytes, 512L * 1024 * 1024);
+            if (webb && response.Content.Headers.ContentLength > maxWebbBytes) return null;
             var temp = path + ".part";
             long written;
             using var stall = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -119,6 +152,8 @@ public sealed class ImageCache
                 int read;
                 while ((read = await networkStream.ReadAsync(buffer, stall.Token).ConfigureAwait(false)) > 0)
                 {
+                    if (webb && fileStream.Position + read > maxWebbBytes)
+                        throw new InvalidDataException("Webb download exceeded the cache or file size limit.");
                     await fileStream.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
                     stall.CancelAfter(StallTimeout);
                 }
@@ -141,6 +176,15 @@ public sealed class ImageCache
                 return null;
             }
 
+            if (webb)
+            {
+                var size = await Wallpaper.ImageComposer.ReadDisplayDimensionsAsync(temp, ct).ConfigureAwait(false);
+                if (size.Width <= 0 || size.Height <= 0 || (long)size.Width * size.Height > 125_000_000)
+                    throw new InvalidDataException("Invalid Webb dimensions.");
+                if (url == photo.OriginalTiffUrl && (size.Width != photo.Width || size.Height != photo.Height ||
+                    !await Wallpaper.ImageComposer.CanDecodeAsync(temp, ct).ConfigureAwait(false)))
+                    throw new InvalidDataException("Unusable Webb original. Trying the large JPEG.");
+            }
             if (File.Exists(path)) File.Delete(path);
             File.Move(temp, path);
 

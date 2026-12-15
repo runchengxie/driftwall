@@ -1,7 +1,9 @@
 # Driftwall
 
 This fork adds [ESA/Webb HD](docs/SOURCES.md#esawebb-hd). Build this checkout with the .NET 10 SDK
-and select **ESA/Webb HD** in **Browse**. The upstream release linked below does not include
+and select **ESA/Webb HD** in **Browse**. In Fill mode, hover over a photo and choose
+**Crop** to frame it across your screens. Save the crop, then choose **Set**.
+The upstream release linked below does not include
 this source. Disable automatic upstream updates if you want to keep the fork installed.
 
 A desktop wallpaper switcher for Windows that pulls photos from the web and your own folders, on a

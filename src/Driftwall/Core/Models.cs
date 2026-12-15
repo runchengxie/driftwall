@@ -43,6 +43,8 @@ public sealed record PhotoItem
 
     /// <summary>Highest practical quality URL, used when the photo becomes the wallpaper.</summary>
     public string? FullUrl { get; init; }
+    [JsonIgnore] internal ulong[]? Fingerprint { get; init; }
+    public string? OriginalTiffUrl { get; init; }
 
     /// <summary>Set for on-disk sources (local folder, collections cache). Takes priority over FullUrl.</summary>
     public string? LocalPath { get; init; }

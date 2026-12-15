@@ -14,6 +14,8 @@ public sealed class AppState
     /// <summary>What is on the desktop right now, so Refresh works after a restart.</summary>
     public List<PhotoItem> CurrentPhotos { get; set; } = new();
 
+    public Dictionary<string, ulong[]> WebbPrints { get; set; } = new();
+
     public DateTimeOffset? LastChangeUtc { get; set; }
 
     public static AppState Load()

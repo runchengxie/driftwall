@@ -24,6 +24,13 @@ public static class ImageComposer
     /// <summary>File extension of rendered wallpapers.</summary>
     public const string OutputExtension = ".png";
 
+    internal static Task<ulong[]> FingerprintAsync(string path, CancellationToken ct) =>
+        RenderThread.InvokeAsync(() => Decode(path, 320, 320, ScalingMode.Fit) is { } image
+            ? VisualMatch.Fingerprint(image) : Array.Empty<ulong>(), ct);
+
+    internal static Task<bool> CanDecodeAsync(string path, CancellationToken ct) =>
+        RenderThread.InvokeAsync(() => Decode(path, 256, 256, ScalingMode.Fit) is not null, ct);
+
     /// <summary>Width the blur backdrop is downsampled to before being stretched back up.</summary>
     private const int BlurSeedWidth = 48;
 
@@ -83,9 +90,10 @@ public static class ImageComposer
         ScalingMode mode,
         LetterboxStyle letterbox,
         Color letterboxColor,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        string? webbKey = null)
         => RenderThread.InvokeAsync(
-            () => Compose(sourcePath, outputPath, targetWidth, targetHeight, mode, letterbox, letterboxColor, ct),
+            () => Compose(sourcePath, outputPath, targetWidth, targetHeight, mode, letterbox, letterboxColor, ct, webbKey),
             ct);
 
     /// <summary>
@@ -99,21 +107,31 @@ public static class ImageComposer
         ScalingMode mode,
         LetterboxStyle letterbox,
         Color letterboxColor,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        string? webbKey = null)
         => RenderThread.InvokeAsync(
-            () => ComposeSpan(sourcePath, monitors, outputPathFor, mode, letterbox, letterboxColor, ct),
+            () => ComposeSpan(sourcePath, monitors, outputPathFor, mode, letterbox, letterboxColor, ct, webbKey),
             ct);
 
     private static bool Compose(
         string sourcePath, string outputPath, int targetWidth, int targetHeight,
         ScalingMode mode, LetterboxStyle letterbox, Color letterboxColor,
-        CancellationToken ct)
+        CancellationToken ct, string? webbKey)
     {
         if (targetWidth <= 0 || targetHeight <= 0) return false;
 
         try
         {
             ct.ThrowIfCancellationRequested();
+
+            if (webbKey is not null && mode == ScalingMode.Fill)
+            {
+                var panel = new MonitorInfo { Id = "", Name = "", Width = targetWidth, Height = targetHeight };
+                var framed = FrameWebb(sourcePath, webbKey, new DesktopLayout([panel]), ct);
+                if (framed is null) return false;
+                Encode(framed, outputPath);
+                return true;
+            }
 
             var source = Decode(sourcePath, targetWidth, targetHeight, mode);
             if (source is null) return false;
@@ -141,10 +159,42 @@ public static class ImageComposer
         }
     }
 
+    internal static Task<(BitmapSource Image, int Width, int Height, Framing Auto)> PreviewAsync(
+        string path, DesktopLayout layout, CancellationToken ct) => RenderThread.InvokeAsync(() =>
+    {
+        var (width, height, orientation) = ReadHeader(path);
+        if (IsSideways(orientation)) (width, height) = (height, width);
+        var image = Decode(path, 1600, 1000, ScalingMode.Fit) ?? throw new InvalidDataException("Cannot decode photo.");
+        return (image, width, height, layout.Suggest(image, width, height));
+    }, ct);
+
+    private static BitmapSource? FrameWebb(string path, string key, DesktopLayout layout, CancellationToken ct)
+    {
+        var (width, height, orientation) = ReadHeader(path);
+        if (IsSideways(orientation)) (width, height) = (height, width);
+        if (width < layout.Width || height < layout.Height) return null;
+        var pose = layout.Load(key);
+        if (pose is null)
+        {
+            var preview = Decode(path, 1600, 1000, ScalingMode.Fit);
+            if (preview is null) return null;
+            pose = layout.Suggest(preview, width, height);
+        }
+        ct.ThrowIfCancellationRequested();
+        pose = pose with { Zoom = Math.Min(pose.Zoom, layout.MaxZoom(width, height)) };
+        int w = (int)Math.Ceiling(layout.Width * pose.Zoom);
+        int h = (int)Math.Ceiling(layout.Height * pose.Zoom);
+        var source = Decode(path, w, h, ScalingMode.Fill);
+        if (source is null) return null;
+        ct.ThrowIfCancellationRequested();
+        var region = layout.Crop(source.PixelWidth, source.PixelHeight, pose);
+        return Resampler.Resize(source, region, layout.Width, layout.Height);
+    }
+
     private static bool ComposeSpan(
         string sourcePath, IReadOnlyList<MonitorInfo> monitors, Func<MonitorInfo, string> outputPathFor,
         ScalingMode mode, LetterboxStyle letterbox, Color letterboxColor,
-        CancellationToken ct)
+        CancellationToken ct, string? webbKey)
     {
         if (monitors.Count == 0) return false;
 
@@ -160,10 +210,16 @@ public static class ImageComposer
         {
             ct.ThrowIfCancellationRequested();
 
-            var source = Decode(sourcePath, spanWidth, spanHeight, mode);
-            if (source is null) return false;
-
-            var spanned = Render(source, spanWidth, spanHeight, mode, letterbox, letterboxColor, ct);
+            BitmapSource? spanned;
+            if (webbKey is not null && mode == ScalingMode.Fill)
+                spanned = FrameWebb(sourcePath, webbKey, new DesktopLayout(monitors), ct);
+            else
+            {
+                var source = Decode(sourcePath, spanWidth, spanHeight, mode);
+                if (source is null) return false;
+                spanned = Render(source, spanWidth, spanHeight, mode, letterbox, letterboxColor, ct);
+            }
+            if (spanned is null) return false;
 
             foreach (var monitor in monitors)
             {
