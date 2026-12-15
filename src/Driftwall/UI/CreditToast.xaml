@@ -56,7 +56,7 @@
                 <TextBlock x:Name="CreditText"
                            FontSize="11.5"
                            Foreground="{DynamicResource Brush.TextSecondary}"
-                           TextTrimming="CharacterEllipsis"
+                           TextWrapping="Wrap"
                            Margin="0,2,0,0" />
             </StackPanel>
         </Grid>

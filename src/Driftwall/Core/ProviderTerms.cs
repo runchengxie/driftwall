@@ -56,6 +56,12 @@ public static class ProviderTermsTable
             "Some APOD entries are copyrighted by the photographer; the app shows the credit when there is one.",
             "https://www.nasa.gov/nasa-brand-center/images-and-media/"),
 
+        ["webb"] = new(
+            TermsLevel.Conditional,
+            "ESA/Webb normally uses CC BY 4.0. Check the individual image page for exceptions.",
+            "Keep the full credit with the image and check its terms before sharing.",
+            "https://esawebb.org/copyright/"),
+
         ["rss"] = new(
             TermsLevel.Conditional,
             "Licence depends entirely on the feed you point it at.",

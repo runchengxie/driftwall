@@ -17,18 +17,20 @@ namespace Driftwall.SelfTest;
 /// </para>
 /// Run with: dotnet run --project tools/SelfTest
 /// </summary>
-internal static class Program
+internal static partial class Program
 {
     private static int _failures;
 
     [STAThread]
-    private static int Main()
+    private static int Main(string[] args)
     {
         Console.WriteLine("Driftwall self-test");
         Console.WriteLine(new string('-', 60));
 
         try
         {
+            if (args is ["--webb"]) return TestWebbAsync().GetAwaiter().GetResult();
+            if (args.Length != 0) throw new ArgumentException("Use --webb for offline Webb tests or omit arguments for the desktop test.");
             return MainAsync().GetAwaiter().GetResult();
         }
         catch (Exception ex)

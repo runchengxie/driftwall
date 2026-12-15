@@ -20,6 +20,7 @@ public sealed class SourceRegistry
             new BingDailySource(),
             new RedditSource(),
             new NasaApodSource(),
+            new WebbSource(),
             new RssSource(),
             new LocalFolderSource(),
             new CollectionSource(collections),
