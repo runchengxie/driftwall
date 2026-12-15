@@ -166,9 +166,12 @@ public sealed class WallpaperEngine
             var outputPath = RenderPath(monitor, sequence);
             var scaling = ScalingFor(monitor, settings);
 
+            if (photo.ProviderId == "webb" && !await CoversAsync(sourcePath, monitor.Width, monitor.Height, ct).ConfigureAwait(false))
+                return null;
+
             bool composed = await ImageComposer.ComposeAsync(
                 sourcePath, outputPath, monitor.Width, monitor.Height,
-                scaling, settings.LetterboxStyle, ParseColor(settings.LetterboxColor), ct).ConfigureAwait(false);
+                scaling, settings.LetterboxStyle, ParseColor(settings.LetterboxColor), ct, photo.ProviderId == "webb" ? photo.Key : null).ConfigureAwait(false);
 
             if (!composed) continue;
 
@@ -186,6 +189,14 @@ public sealed class WallpaperEngine
         return new WallpaperApplication(applied, DateTimeOffset.Now);
     }
 
+    private static async Task<bool> CoversAsync(string path, int width, int height, CancellationToken ct)
+    {
+        var size = await ImageComposer.ReadDisplayDimensionsAsync(path, ct).ConfigureAwait(false);
+        if (size.Width >= width && size.Height >= height) return true;
+        Log.Warn($"Webb image {size.Width}x{size.Height} cannot cover {width}x{height} at native resolution.");
+        return false;
+    }
+
     private async Task<WallpaperApplication?> ApplySpanAsync(
         PhotoItem? photo, IReadOnlyList<MonitorInfo> monitors, AppSettings settings, CancellationToken ct)
     {
@@ -195,6 +206,11 @@ public sealed class WallpaperEngine
         if (sourcePath is null) return null;
 
         long sequence = Interlocked.Increment(ref _renderSequence);
+        if (photo.ProviderId == "webb")
+        {
+            var layout = new DesktopLayout(monitors);
+            if (!await CoversAsync(sourcePath, layout.Width, layout.Height, ct).ConfigureAwait(false)) return null;
+        }
         var paths = monitors.ToDictionary(m => m.Id, m => RenderPath(m, sequence), StringComparer.OrdinalIgnoreCase);
 
         // The photo is composed once across the whole virtual desktop and then sliced per monitor.
@@ -202,7 +218,7 @@ public sealed class WallpaperEngine
         // displays have different DPI, which is where the built-in span visibly misaligns.
         bool composed = await ImageComposer.ComposeSpanAsync(
             sourcePath, monitors, m => paths[m.Id],
-            settings.Scaling, settings.LetterboxStyle, ParseColor(settings.LetterboxColor), ct).ConfigureAwait(false);
+            settings.Scaling, settings.LetterboxStyle, ParseColor(settings.LetterboxColor), ct, photo.ProviderId == "webb" ? photo.Key : null).ConfigureAwait(false);
 
         if (!composed) return null;
 

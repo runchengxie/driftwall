@@ -24,10 +24,13 @@ internal static partial class Program
         var photo = first.Items.Single();
         Check("gallery order, orientation and size filters", first.HasMore && photo.Id == "wide"
             && photo.Width == 6500 && photo.Height == 3200 && photo.Title == "Stars & dust");
+        Check("official original attached", photo.OriginalTiffUrl == "https://esawebb.org/media/archives/images/original/wide.tif");
         Check("full credit and source", photo.AuthorName == "A & B" &&
             photo.SourcePageUrl == "https://esawebb.org/images/wide/");
         Check("large JPEG, separate previews", photo.FullUrl == "https://cdn.esawebb.org/archives/images/large/wide.jpg"
             && photo.ThumbnailUrl!.Contains("/thumb300y/") && photo.PreviewUrl!.Contains("/screen/"));
+        var native = await source.FetchAsync(query with { MinWidth = 0, MinHeight = 0 }, context, default);
+        Check("native size even with relaxed generic settings", native.Items.Single().Id == "wide");
         var second = await source.FetchAsync(query with { Page = 2 }, context, default);
         Check("deduplicated across gallery pages", second.Items.Single().Id == "next");
         var all = await source.FetchAsync(query with { PageSize = 30 }, context, default);
@@ -49,6 +52,7 @@ internal static partial class Program
             Fail("expected cancellation");
         }
         catch (OperationCanceledException) { Check("cancellation propagated", true); }
+        await TestCompositionFeaturesAsync();
         return _failures == 0 ? 0 : 1;
     }
 
@@ -80,6 +84,7 @@ internal static partial class Program
                     """,
                 "/images/wide/" or "/images/next/" or "/images/missing/" or "/images/preview/" =>
                     (uri.AbsolutePath == "/images/missing/" ? "" : """<div class="credit"><p>A &amp; B</p></div>""")
+                    + (uri.AbsolutePath == "/images/wide/" ? "/media/archives/images/original/wide.tif" : "")
                     + (uri.AbsolutePath == "/images/preview/" ? "" :
                         $"https://cdn.esawebb.org/archives/images/large/{uri.Segments.Last().Trim('/')}.jpg"),
                 _ => throw new InvalidOperationException(uri.AbsolutePath),

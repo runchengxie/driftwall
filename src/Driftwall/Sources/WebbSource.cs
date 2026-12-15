@@ -54,7 +54,12 @@ public sealed partial class WebbSource : PhotoSourceBase
     {
         string html = await Net.GetStringAsync(http, photo.SourcePageUrl!, ct, providerName: DisplayName).ConfigureAwait(false);
         // A missing large rendition must not silently downgrade the wallpaper to the preview.
-        if (!html.Contains(photo.FullUrl!, StringComparison.Ordinal)) return null;
+        string path = $"/media/archives/images/original/{photo.Id}.tif";
+        bool hasOriginal = html.Contains(path, StringComparison.Ordinal);
+        bool hasJpeg = html.Contains(photo.FullUrl!, StringComparison.Ordinal);
+        if (!hasOriginal && !hasJpeg) return null;
+        string? original = hasOriginal ? "https://esawebb.org" + path : null;
+        photo = photo with { OriginalTiffUrl = original, FullUrl = hasJpeg ? photo.FullUrl : original };
         string block = CreditBlock().Match(html).Groups[1].Value;
         string text = Regex.Replace(block, @"<[^>]+>", " ", RegexOptions.None, TimeSpan.FromMilliseconds(200));
         string credit = Regex.Replace(WebUtility.HtmlDecode(text), @"\s+", " ").Trim();
@@ -66,6 +71,15 @@ public sealed partial class WebbSource : PhotoSourceBase
         // A small page bounds the number of detail requests even on very large displays.
         int take = Math.Clamp(query.PageSize, 1, 6);
         if (query.Page < 1 || query.Page > 100) return PhotoPage.Empty;
+        // Never let the generic enlargement allowance lower the native Webb floor.
+        if (context.Settings.MultiMonitor != MultiMonitorMode.DifferentPerMonitor || query.Orientation != PhotoOrientation.Any)
+        {
+            query = query with
+            {
+                MinWidth = Math.Max(query.MinWidth, context.TargetWidth),
+                MinHeight = Math.Max(query.MinHeight, context.TargetHeight),
+            };
+        }
         var candidates = new List<PhotoItem>();
         for (int page = 1; page <= 2; page++)
         {
@@ -85,7 +99,7 @@ public sealed partial class WebbSource : PhotoSourceBase
 
         if (query.Mode == QueryMode.Random) photos = photos.Shuffle().ToList();
         return new PhotoPage(photos, batch.Count > take, photos.Count == 0
-            ? "No matching Webb photos with a large JPEG and credit. Check the display filters or try again later."
+            ? "No matching Webb photos with an original TIFF or large JPEG and credit. Check the display filters or try again later."
             : null);
 
         async Task<PhotoItem?> LoadAsync(PhotoItem photo)

@@ -594,11 +594,17 @@ public sealed class RotationService : IDisposable
         _state.LastChangeUtc = DateTimeOffset.UtcNow;
         lock (_queueGate)
         {
+            foreach (var photo in photos)
+                if (photo.Fingerprint is { Length: > 0 } fingerprint)
+                    _state.WebbPrints[photo.Key] = fingerprint;
             // Oldest first, so the order photos were shown in survives a restart.
             _state.RecentKeys = _recentKeys
                 .OrderBy(key => _recentStamp.TryGetValue(key, out long stamp) ? stamp : long.MaxValue)
                 .TakeLast(Math.Max(50, Settings.NoRepeatWindow))
                 .ToList();
+            var recent = _state.RecentKeys.TakeLast(Math.Max(0, Settings.NoRepeatWindow));
+            foreach (var key in _state.WebbPrints.Keys.Except(recent).ToList())
+                _state.WebbPrints.Remove(key);
         }
         _state.Save();
     }
@@ -768,6 +774,29 @@ public sealed class RotationService : IDisposable
             }
 
             var merged = Interleave(buckets);
+            if (settings.NoRepeatWindow > 0)
+            {
+                var pending = merged.ToArray();
+                await Parallel.ForEachAsync(Enumerable.Range(0, pending.Length),
+                    new ParallelOptions { MaxDegreeOfParallelism = 2, CancellationToken = ct },
+                    async (index, token) =>
+                    {
+                        var photo = pending[index];
+                        if (photo.ProviderId != "webb") return;
+                        try
+                        {
+                            var thumb = await _cache.GetThumbnailAsync(photo, token).ConfigureAwait(false);
+                            if (thumb is null) return;
+                            var print = await ImageComposer.FingerprintAsync(thumb, token).ConfigureAwait(false);
+                            pending[index] = photo with { Fingerprint = print };
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        {
+                            Log.Warn("Webb thumbnail unavailable. Using ID matching.", ex);
+                        }
+                    }).ConfigureAwait(false);
+                merged = pending.ToList();
+            }
             var repeats = new List<PhotoItem>();
             int added = Enqueue(merged, settings, repeats, generation);
 
@@ -885,6 +914,11 @@ public sealed class RotationService : IDisposable
             foreach (var photo in photos)
             {
                 if (!queued.Add(photo.Key)) continue;
+                if (photo.Fingerprint is { Length: > 0 } print &&
+                    (_queue.Any(q => VisualMatch.Similar(print, q.Fingerprint)) ||
+                     _state.WebbPrints.Any(pair => pair.Key != photo.Key && VisualMatch.Similar(print, pair.Value))))
+                    continue;
+
                 if (settings.NoRepeatWindow > 0 && _recentKeys.Contains(photo.Key))
                 {
                     skippedAsRecent?.Add(photo);

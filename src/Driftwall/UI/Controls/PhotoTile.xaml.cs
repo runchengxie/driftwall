@@ -2,6 +2,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Driftwall.UI.ViewModels;
+using Driftwall.Core;
+using Driftwall.Wallpaper;
 
 namespace Driftwall.UI.Controls;
 
@@ -57,6 +59,23 @@ public partial class PhotoTile : UserControl
     private void OnLoaded(object sender, RoutedEventArgs e) => _ = ViewModel?.LoadAsync();
 
     private void OnUnloaded(object sender, RoutedEventArgs e) => ViewModel?.Release();
+
+    private void OnCrop(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (ViewModel?.Photo is not { ProviderId: "webb" } photo) return;
+        var app = AppServices.Current;
+        var settings = app.Settings.Settings;
+        var monitors = app.Engine.ActiveMonitors(settings);
+        bool span = settings.MultiMonitor == MultiMonitorMode.SpanAcrossMonitors;
+        if (monitors.Count == 0 || (!span && monitors.Count > 1) ||
+            (span ? settings.Scaling : WallpaperEngine.ScalingFor(monitors[0], settings)) != ScalingMode.Fill)
+        {
+            MessageBox.Show(Window.GetWindow(this), "Select Fill and span one photo across your screens, or enable just one display.", "Webb crop");
+            return;
+        }
+        new FramingWindow(photo, new DesktopLayout(monitors)) { Owner = Window.GetWindow(this) }.ShowDialog();
+    }
 
     private void OnSetWallpaper(object sender, RoutedEventArgs e)
     {
