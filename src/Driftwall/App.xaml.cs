@@ -29,7 +29,13 @@ public partial class App : Application
             // A copy running with other rights made names this launch may not open: an older version
             // run as administrator, say. That copy is still running, so this launch simply ends.
             Log.Warn("Another Driftwall is running with different rights; this launch ends here.", ex);
-            Shutdown();
+            Shutdown(OneShot.Requested(e.Args) ? 1 : 0);
+            return;
+        }
+
+        if (OneShot.Requested(e.Args))
+        {
+            _ = RunScheduledAsync(_instance);
             return;
         }
 
@@ -162,6 +168,26 @@ public partial class App : Application
         }, DispatcherPriority.ApplicationIdle);
     }
 
+    private async Task RunScheduledAsync(SingleInstance instance)
+    {
+        // Let WPF enter its message loop first. Dispose the mutex on its owning thread.
+        await Dispatcher.Yield();
+        bool ok = false;
+        try
+        {
+            ok = instance.IsFirstInstance
+                ? await OneShot.RunAsync()
+                : await OneShot.RelayAsync(instance, ActivationArgsFile);
+        }
+        catch (Exception ex) { Log.Error("Scheduled rotation failed.", ex); }
+        finally
+        {
+            if (instance.IsFirstInstance) Attempt(RenderThread.Shutdown);
+            Attempt(instance.Dispose);
+            Shutdown(ok ? 0 : 1);
+        }
+    }
+
     private void ConfigureTray()
     {
         if (_services is null || _viewModel is null) return;
@@ -233,6 +259,11 @@ public partial class App : Application
             {
                 var args = File.ReadAllLines(ActivationArgsFile);
                 File.Delete(ActivationArgsFile);
+                if (args is [OneShot.Switch, var token] && Guid.TryParseExact(token, "N", out var id) && _services is { } services)
+                {
+                    _ = OneShot.ReplyAsync(id, () => services.Scheduler.ChangeAsync(force: true));
+                    return;
+                }
                 if (_viewModel is not null && SectionFromArgs(args) is { } section) _viewModel.Section = section;
             }
         }

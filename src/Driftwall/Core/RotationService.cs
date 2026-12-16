@@ -73,12 +73,14 @@ public sealed class RotationService : IDisposable
     private readonly Dictionary<string, int> _pageBySelection = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _refillLock = new(1, 1);
 
+    private readonly bool _oneShot;
     private int _historyPosition = -1;
     private CancellationTokenSource? _refillCts;
 
     public RotationService(
-        SettingsStore settingsStore, SourceRegistry registry, ImageCache cache, WallpaperEngine engine)
+        SettingsStore settingsStore, SourceRegistry registry, ImageCache cache, WallpaperEngine engine, bool oneShot = false)
     {
+        _oneShot = oneShot;
         _settingsStore = settingsStore;
         _registry = registry;
         _cache = cache;
@@ -661,7 +663,7 @@ public sealed class RotationService : IDisposable
         }
 
         // Kick off a background top-up so the next change does not have to wait.
-        if (QueueLength < QueueRefillThreshold) _ = RefillInBackgroundAsync();
+        if (!_oneShot && QueueLength < QueueRefillThreshold) _ = RefillInBackgroundAsync();
 
         return picks;
     }
@@ -1025,6 +1027,7 @@ public sealed class RotationService : IDisposable
     /// </summary>
     private async Task PrefetchAsync()
     {
+        if (_oneShot) return;
         int count = Settings.PrefetchCount;
         if (count <= 0) return;
 

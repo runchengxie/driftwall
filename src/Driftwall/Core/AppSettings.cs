@@ -173,6 +173,8 @@ public sealed class AppSettings
     /// <summary>How many photos to pre-download ahead of the current one.</summary>
     public int PrefetchCount { get; set; } = 2;
 
+    public bool PreferWebbJpeg { get; set; }
+
     /// <summary>Upper bound for the on-disk image cache.</summary>
     public int CacheSizeMegabytes { get; set; } = 1024;
 

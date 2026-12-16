@@ -23,6 +23,7 @@ public sealed class AppServices : IDisposable
         Cache = new ImageCache(Net.Client)
         {
             MaxBytes = Settings.Settings.CacheSizeMegabytes * 1024L * 1024L,
+            PreferWebbJpeg = Settings.Settings.PreferWebbJpeg,
         };
 
         Sources = new SourceRegistry(Collections);

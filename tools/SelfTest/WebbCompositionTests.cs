@@ -53,6 +53,14 @@ internal static partial class Program
             Check("large JPEG after missing TIFF", fallback?.EndsWith(".jpg") == true && handler.Jpegs == 1);
             await cache.GetFullInAsync(item with { OriginalTiffUrl = "https://example.test/absent.tif" }, dir.FullName, default);
             Check("missing TIFF not immediately retried", handler.Missing == 1);
+            var efficient = new ImageCache(http) { PreferWebbJpeg = true };
+            var preferred = await efficient.GetFullInAsync(item, dir.FullName, default);
+            Check("full-sized JPEG preferred when configured", preferred == fallback);
+            var reduced = item with { OriginalTiffUrl = "https://example.test/reduced.tif", Width = 1900 };
+            await efficient.GetFullInAsync(reduced, dir.FullName, default);
+            Check("try TIFF when JPEG is smaller than listed", handler.Tiffs == 2);
+            Check("only explicit one-shot invocation", OneShot.Requested(["--rotate-once"]) &&
+                !OneShot.Requested([]) && !OneShot.Requested(["--minimized"]) && !OneShot.Requested(["--rotate-once", "other"]));
             var tooSmall = await cache.GetFullInAsync(item with { Width = 900, OriginalTiffUrl = "https://example.test/small.tif" }, dir.FullName, default);
             Check("unexpected TIFF dimensions rejected", tooSmall == fallback && fallback is not null);
         }
@@ -82,6 +90,7 @@ internal static partial class Program
 
     private sealed class OriginalFixture(byte[] tiff, byte[] jpeg) : HttpMessageHandler
     {
+        public int Tiffs { get; private set; }
         public int Missing { get; private set; }
         public int Jpegs { get; private set; }
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
@@ -90,6 +99,7 @@ internal static partial class Program
             if (path == "/absent.tif") Missing++;
             if (path == "/absent.tif") return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
             if (path == "/large.jpg") Jpegs++;
+            else Tiffs++;
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
                 { Content = new ByteArrayContent(path.EndsWith(".tif") ? tiff : jpeg) });
         }

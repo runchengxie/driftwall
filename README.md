@@ -9,6 +9,22 @@ this source. Disable automatic upstream updates if you want to keep the fork ins
 A desktop wallpaper switcher for Windows that pulls photos from the web and your own folders, on a
 schedule you choose, across as many monitors as you have.
 
+### Run once from Windows Task Scheduler
+
+In this fork, run `Driftwall.exe --rotate-once` as the signed-in desktop user. It changes
+the wallpaper once using the configured sources and display layout, then exits. If the app
+is already open, that instance handles the request. Use the same build for both. Exit code
+0 means a change succeeded. A nonzero result means the change failed or timed out.
+
+For a fixed daily time, turn off the app’s interval timer and sign-in launch. In Task
+Scheduler, choose the EXE in a stable folder and put `--rotate-once` in the arguments field.
+Use an interactive daily trigger and enable missed starts. The command acts like a manual
+Next even when the interval timer is paused. Disable the Windows task to pause daily changes.
+
+To reduce downloads, close Driftwall and set `"preferWebbJpeg": true` in
+`%LOCALAPPDATA%\Driftwall\settings.json`. A large JPEG matching the gallery dimensions
+can replace the original TIFF. The default is still TIFF first.
+
 Built to be invisible when you aren't using it: it sits in the notification area doing nothing
 between changes, and gets out of the way entirely while you're gaming.
 
