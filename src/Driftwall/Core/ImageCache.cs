@@ -41,6 +41,7 @@ public sealed class ImageCache
 
     /// <summary>Upper bound for each cache directory, in bytes. Set from settings.</summary>
     public long MaxBytes { get; set; } = 1024L * 1024 * 1024;
+    public bool PreferWebbJpeg { get; init; }
 
     /// <summary>Resolves a photo to a local file, downloading it if necessary. Null when unavailable.</summary>
     public Task<string?> GetFullAsync(PhotoItem photo, CancellationToken ct) =>
@@ -49,6 +50,18 @@ public sealed class ImageCache
     internal async Task<string?> GetFullInAsync(PhotoItem photo, string directory, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
+        string? jpeg = null;
+        bool triedJpeg = PreferWebbJpeg && photo.ProviderId == "webb" && photo.OriginalTiffUrl is not null
+            && photo.FullUrl is not null && photo.FullUrl != photo.OriginalTiffUrl;
+        if (triedJpeg)
+        {
+            jpeg = await ResolveAsync(photo, photo.FullUrl, directory, ct).ConfigureAwait(false);
+            if (jpeg is not null)
+            {
+                var size = await Wallpaper.ImageComposer.ReadDisplayDimensionsAsync(jpeg, ct).ConfigureAwait(false);
+                if (size.Width >= photo.Width && size.Height >= photo.Height) return jpeg;
+            }
+        }
         if (photo.ProviderId == "webb" && photo.OriginalTiffUrl is { } original &&
             (!_retryOriginal.TryGetValue(original, out var retry) || retry <= DateTimeOffset.UtcNow ||
              photo.FullUrl == original || File.Exists(PathFor(original, directory))))
@@ -70,6 +83,7 @@ public sealed class ImageCache
             _retryOriginal[original] = DateTimeOffset.UtcNow.AddMinutes(20);
         }
 
+        if (triedJpeg) return jpeg;
         return await ResolveAsync(photo, photo.FullUrl ?? photo.PreviewUrl ?? photo.ThumbnailUrl,
             directory, ct).ConfigureAwait(false);
     }
