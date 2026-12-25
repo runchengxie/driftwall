@@ -11,8 +11,10 @@ public sealed record MonitorAssignment(MonitorInfo Monitor, PhotoItem Photo, str
 /// <summary>The complete result of one wallpaper change.</summary>
 public sealed record WallpaperApplication(IReadOnlyList<MonitorAssignment> Assignments, DateTimeOffset AppliedAt)
 {
-    public PhotoItem? PrimaryPhoto =>
-        Assignments.FirstOrDefault(a => a.Monitor.IsPrimary)?.Photo ?? Assignments.FirstOrDefault()?.Photo;
+    internal MonitorAssignment? PrimaryAssignment =>
+        Assignments.FirstOrDefault(a => a.Monitor.IsPrimary) ?? Assignments.FirstOrDefault();
+
+    public PhotoItem? PrimaryPhoto => PrimaryAssignment?.Photo;
 }
 
 /// <summary>
@@ -115,6 +117,10 @@ public sealed class WallpaperEngine
                 CleanupRenderDirectory(monitors.Count);
                 return null;
             }
+
+            // Keep the rendered file alive and preserve apply order until Windows has read it.
+            if (settings.SyncLockScreen && application.PrimaryAssignment is { } image)
+                await LockScreenSync.ApplyAsync(image.RenderedPath).ConfigureAwait(false);
 
             Current = application;
             Applied?.Invoke(this, application);

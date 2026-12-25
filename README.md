@@ -9,6 +9,18 @@ this source. Disable automatic upstream updates if you want to keep the fork ins
 A desktop wallpaper switcher for Windows that pulls photos from the web and your own folders, on a
 schedule you choose, across as many monitors as you have.
 
+### Match the lock screen to the desktop
+
+In **Settings → Behaviour**, turn on **Sync lock screen**. The next successful change,
+including a scheduled run, copies the main display’s rendered image to the lock screen.
+If that display was skipped, Driftwall uses the first display updated. Anyone at the PC
+can see the image before signing in. Sync is off by default. Turning it off leaves the
+last picture in place. A lock screen failure is logged and the desktop change still counts.
+
+Use **Sign-in background settings** to open Windows personalisation and choose whether
+the same picture appears behind the sign-in prompt. Windows controls the pre-login screen
+and may apply a different policy. This build targets Windows 10 version 2004 or later.
+
 ### Run once from Windows Task Scheduler
 
 In this fork, run `Driftwall.exe --rotate-once` as the signed-in desktop user. It changes

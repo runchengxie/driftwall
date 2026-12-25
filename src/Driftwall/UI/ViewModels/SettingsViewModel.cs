@@ -416,6 +416,12 @@ public sealed class SettingsViewModel : ViewModelBase
 
     // ---------------- behaviour ----------------
 
+    public bool SyncLockScreen
+    {
+        get => S.SyncLockScreen;
+        set { _services.Settings.Update(s => s.SyncLockScreen = value); OnPropertyChanged(); }
+    }
+
     public bool StartWithWindows
     {
         // The registry Run key is the truth, not the saved setting: the installer can create the
