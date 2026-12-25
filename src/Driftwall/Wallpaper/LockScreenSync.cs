@@ -11,17 +11,12 @@ internal static class LockScreenSync
     {
         try
         {
-            if (UserProfilePersonalizationSettings.IsSupported())
-            {
-                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-                var file = await StorageFile.GetFileFromPathAsync(path).AsTask(timeout.Token);
-                if (await UserProfilePersonalizationSettings.Current.TrySetLockScreenImageAsync(file).AsTask(timeout.Token))
-                {
-                    Log.Info("Lock screen updated from " + Path.GetFileName(path));
-                    return;
-                }
-            }
-            Log.Warn("Windows declined the lock screen update.");
+            // TrySetLockScreenImageAsync can return false in an unpackaged WPF process.
+            // SetImageFileAsync works in the user's interactive desktop and reports errors.
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            var file = await StorageFile.GetFileFromPathAsync(path).AsTask(timeout.Token);
+            await LockScreen.SetImageFileAsync(file).AsTask(timeout.Token);
+            Log.Info("Lock screen updated from " + Path.GetFileName(path));
         }
         catch (Exception ex) { Log.Warn("Could not update the lock screen.", ex); }
     }
