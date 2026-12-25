@@ -726,6 +726,25 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="Sync lock screen" Style="{StaticResource Text.Subheading}" />
+                                <TextBlock Text="Use the main display’s new image on the lock screen. Anyone near this PC can see it."
+                                           Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1" Style="{StaticResource Switch}"
+                                          VerticalAlignment="Center"
+                                          IsChecked="{Binding SyncLockScreen}" />
+                        </Grid>
+
+                        <Button Style="{StaticResource Button.Base}" HorizontalAlignment="Left"
+                                Margin="0,4,0,12" Content="Sign-in background settings"
+                                Click="OnOpenLockScreenSettings" />
+
+                        <Grid MinHeight="46">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
                                 <TextBlock Text="Start with Windows" Style="{StaticResource Text.Subheading}" />
                                 <TextBlock Text="Driftwall launches itself when you sign in."
                                            Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />

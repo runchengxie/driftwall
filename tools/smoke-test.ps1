@@ -10,7 +10,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Exe = "$PSScriptRoot\..\src\Driftwall\bin\Debug\net10.0-windows\Driftwall.exe",
+    [string]$Exe = "$PSScriptRoot\..\src\Driftwall\bin\Debug\net10.0-windows10.0.19041.0\Driftwall.exe",
     [string]$ShotDirectory = "$PSScriptRoot\..\artifacts",
     [int]$SettleSeconds = 6
 )

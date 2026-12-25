@@ -9,6 +9,16 @@ public partial class SettingsView : UserControl
 {
     public SettingsView() => InitializeComponent();
 
+    private void OnOpenLockScreenSettings(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:lockscreen")
+                { UseShellExecute = true });
+        }
+        catch (Exception ex) { Log.Warn("Could not open Windows lock screen settings.", ex); }
+    }
+
     private SettingsViewModel? ViewModel => DataContext as SettingsViewModel;
 
     /// <summary>Opens the provider's terms page for the source the clicked strip belongs to.</summary>

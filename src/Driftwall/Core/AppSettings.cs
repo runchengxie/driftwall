@@ -144,6 +144,8 @@ public sealed class AppSettings
 
     // ---------- Behaviour / performance ----------
 
+    public bool SyncLockScreen { get; set; }
+
     /// <summary>
     /// On by default: a wallpaper app that does not start with Windows is not doing its job. The
     /// registry entry is created on the first run; after that the Run key is the truth and this

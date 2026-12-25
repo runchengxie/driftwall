@@ -46,6 +46,14 @@ internal static partial class Program
 
     private static async Task<int> MainAsync()
     {
+        Check("lock screen sync defaults off", !new AppSettings().SyncLockScreen);
+        var photo = new PhotoItem { Id = "test", ProviderId = "test", ProviderName = "test" };
+        var secondary = new MonitorAssignment(new MonitorInfo { Id = "s", Name = "side" }, photo, "side.png");
+        var main = new MonitorAssignment(new MonitorInfo { Id = "m", Name = "main", IsPrimary = true }, photo, "main.png");
+        Check("primary render wins even for shared photos",
+            new WallpaperApplication([secondary, main], DateTimeOffset.Now).PrimaryAssignment == main);
+        Check("excluded primary falls back to first successful render",
+            new WallpaperApplication([secondary], DateTimeOffset.Now).PrimaryAssignment == secondary);
         var monitors = TestMonitorDetection();
         await TestCompositionAsync(monitors).ConfigureAwait(false);
         await TestWallpaperRoundTripAsync(monitors).ConfigureAwait(false);
