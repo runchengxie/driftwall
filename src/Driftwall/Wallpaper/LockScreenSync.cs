@@ -13,8 +13,9 @@ internal static class LockScreenSync
         {
             if (UserProfilePersonalizationSettings.IsSupported())
             {
-                var file = await StorageFile.GetFileFromPathAsync(path);
-                if (await UserProfilePersonalizationSettings.Current.TrySetLockScreenImageAsync(file))
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                var file = await StorageFile.GetFileFromPathAsync(path).AsTask(timeout.Token);
+                if (await UserProfilePersonalizationSettings.Current.TrySetLockScreenImageAsync(file).AsTask(timeout.Token))
                 {
                     Log.Info("Lock screen updated from " + Path.GetFileName(path));
                     return;
