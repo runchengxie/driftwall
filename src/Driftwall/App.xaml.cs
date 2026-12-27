@@ -261,7 +261,8 @@ public partial class App : Application
                 File.Delete(ActivationArgsFile);
                 if (args is [OneShot.Switch, var token] && Guid.TryParseExact(token, "N", out var id) && _services is { } services)
                 {
-                    _ = OneShot.ReplyAsync(id, () => services.Scheduler.ChangeAsync(force: true));
+                    _ = OneShot.ReplyAsync(id, () => OneShot.ChangeAndSweepAsync(
+                        () => services.Scheduler.ChangeAsync(force: true), services.Cache.SweepAll));
                     return;
                 }
                 if (_viewModel is not null && SectionFromArgs(args) is { } section) _viewModel.Section = section;
