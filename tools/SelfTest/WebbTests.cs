@@ -9,6 +9,7 @@ internal static partial class Program
     // Synthetic HTTP responses and temporary cache files. No live desktop or account required.
     private static async Task<int> TestWebbAsync()
     {
+        await TestUpdateChannelAsync();
         using var handler = new WebbFixture();
         using var http = new HttpClient(handler);
         var source = new WebbSource();

@@ -974,7 +974,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
                                 <TextBlock Text="Install updates automatically" Style="{StaticResource Text.Subheading}" />
-                                <TextBlock Text="Updates come from Project Max. Installing an upstream release replaces this fork and its Webb features. Turn this off to keep the fork."
+                                <TextBlock Text="Only stable releases from runchengxie/driftwall are eligible. Turn this off to review updates before installing."
                                            Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                             </StackPanel>
                             <ToggleButton Grid.Column="1" Style="{StaticResource Switch}"

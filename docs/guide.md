@@ -8,7 +8,20 @@ On Windows 10 version 2004 or later, install the .NET 10 SDK. Confirm that `dotn
 
 Exit the tray app before switching builds. Copy the executable to a stable user-writable folder. Save the previous executable and back up `%LOCALAPPDATA%\Driftwall` privately before changing versions. To roll back, exit the app and restore the previous executable and matching settings. Unsigned builds can show an unknown publisher warning. Verify the source before running.
 
-The built-in updater checks **projectmax-org/driftwall**. Turn off **Install updates automatically** (on by default) and avoid manual upstream installation. Checks and notices can continue. To update this fork, build a reviewed revision again. Both variants report 1.0.5 at this baseline. Record the commit and binary hash to identify a build.
+## Updates
+
+The desktop app checks [runchengxie/driftwall](https://github.com/runchengxie/driftwall/releases) for stable releases. The **Check now** button uses the same channel. If no eligible release exists it offers nothing. It never falls back to Project Max. CI artifacts and previews are excluded. Automatic installation defaults to on. Turn off **Install updates automatically** to review offers manually. This does not disable checks. Standalone `--rotate-once` does not run the desktop updater.
+
+Older builds can still install upstream releases. Exit them and replace the executable manually once. Both variants can display 1.0.5. Check the source named in Settings and record the commit and binary hash.
+
+Maintainers can compare the original project without merging or changing remotes. Run these commands from a clean checkout of this fork's main branch.
+
+```powershell
+git fetch --no-tags https://github.com/projectmax-org/driftwall.git main
+git log --oneline HEAD..FETCH_HEAD
+```
+
+Review useful changes on a separate branch and run the checks below before merging. Publishing requires separate approval. A stable update must be newer than the installed version. The tag `vMAJOR.MINOR.PATCH` must match the project version. The release workflow tests the tagged source and publishes `DriftwallSetup-<version>.exe`, `Driftwall.exe` and `SHA256SUMS.txt` together.
 
 ## First wallpaper
 

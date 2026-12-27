@@ -11,7 +11,7 @@
 .\dist\Driftwall.exe
 ```
 
-请在设置里关闭 **Install updates automatically**，避免上游更新覆盖本版。两个版本共用用户设置，启动前先退出其他实例。
+本版只检查[本仓库的正式发布](https://github.com/runchengxie/driftwall/releases)。旧版本仍可能检查 Project Max 的更新，切换前请先退出。两个版本共用设置。需要手动确认安装时，请关闭 **Install updates automatically**。
 
 在 **Browse → ESA/Webb HD** 选图并加入轮换。如需每天定时换图，参阅[任务计划程序设置](docs/guide.zh-CN.md#daily)。本仓库暂未发布独立安装包。
 

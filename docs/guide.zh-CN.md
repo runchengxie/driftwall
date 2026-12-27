@@ -8,7 +8,20 @@
 
 切换版本前先从托盘退出。把程序复制到当前用户可写的固定目录，保留原程序并私下备份 `%LOCALAPPDATA%\Driftwall`。回退时先退出，再恢复旧程序和配套设置。未签名的构建可能显示未知发布者警告，运行前请核实来源。
 
-内置更新器检查的是 **projectmax-org/driftwall**。请关闭默认开启的 **Install updates automatically**，也避免手动安装上游更新。检查和通知仍可能继续。要更新本版，请重新构建审核过的提交。当前两个版本都显示 1.0.5，区分构建时应记录提交和程序哈希。
+## 更新
+
+桌面应用只检查 [runchengxie/driftwall](https://github.com/runchengxie/driftwall/releases) 的正式发布。**Check now** 使用相同渠道。没有符合条件的发布时不会提供下载，也不会转向 Project Max。CI 构建产物和预发布版均不参与更新。默认开启自动安装。关闭 **Install updates automatically** 后仍会检查更新，安装需手动确认。单独运行 `--rotate-once` 不会启动桌面更新器。
+
+旧版本仍可能安装上游发布。请先退出旧程序，手动替换一次。两个版本都可能显示 1.0.5，请核对设置中标明的更新来源，并记录提交和程序哈希。
+
+维护者可在本仓库干净的 main 分支执行以下命令比较上游。命令不会合并代码或改变远端配置。
+
+```powershell
+git fetch --no-tags https://github.com/projectmax-org/driftwall.git main
+git log --oneline HEAD..FETCH_HEAD
+```
+
+将有用的改动放在独立分支审查，合并前执行下方检查。发布需单独授权。正式更新的版本号须高于已安装版本，标签 `vMAJOR.MINOR.PATCH` 与项目版本一致。发布流程先测试标签对应的代码，再一起发布 `DriftwallSetup-<version>.exe`、`Driftwall.exe` 和 `SHA256SUMS.txt`。
 
 ## 第一次换图
 
