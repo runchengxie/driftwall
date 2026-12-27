@@ -630,9 +630,9 @@ public sealed class SettingsViewModel : ViewModelBase
                 ? $"{(int)ago.TotalHours} h ago"
                 : $"{(int)ago.TotalDays} d ago";
 
-    /// <summary>Driftwall is a Project Max application; these are the project's public places.</summary>
-    public const string WebsiteUrl = "https://projectmax-org.github.io/driftwall/";
-    public const string RepositoryUrl = "https://github.com/projectmax-org/driftwall";
+    /// <summary>Fork documentation and source. UpdateService tracks upstream separately.</summary>
+    public const string WebsiteUrl = "https://runchengxie.github.io/driftwall/";
+    public const string RepositoryUrl = "https://github.com/runchengxie/driftwall";
     public ICommand ResetSourcesCommand { get; }
 
     // ---------------- actions ----------------

@@ -30,7 +30,7 @@ jobs:
           if ($tag -ne $version) { throw "Tag $tag does not match <Version> $version in Driftwall.csproj. Bump the csproj first." }
 
       # Optional code signing, two routes; with neither configured the release is simply unsigned.
-      # See "The Unknown publisher warning" in the README for what each needs.
+      # See installer/build-installer.ps1 for certificate and signing requirements.
       #
       # 1. Microsoft Artifact Signing (no key to keep anywhere). Repository secrets:
       #      DRIFTWALL_ARTIFACT_SIGNING_ENDPOINT   the regional endpoint, e.g. https://krc.codesigning.azure.net
@@ -79,8 +79,7 @@ jobs:
         with:
           name: Driftwall ${{ github.ref_name }}
           generate_release_notes: true
-          # A tag such as v1.1.0-beta is a pre-release, never the latest release the in-app updater
-          # reads; installed copies keep updating to the last stable one.
+          # The fork's built-in updater currently reads upstream releases only.
           prerelease: ${{ contains(github.ref_name, '-') }}
           files: |
             dist/DriftwallSetup-*.exe

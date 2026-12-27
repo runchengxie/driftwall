@@ -58,6 +58,19 @@ internal static partial class Program
                     !changed && Directory.GetFiles(daily, "*.jpg").Length == 16 && File.Exists(partial));
             }
             var cache = new ImageCache(http);
+            bool swept = false;
+            try
+            {
+                await OneShot.ChangeAndSweepAsync(() => Task.FromCanceled<bool>(new CancellationToken(true)),
+                    () => swept = true);
+                Fail("scheduled rotation swallowed cancellation");
+            }
+            catch (OperationCanceledException)
+            {
+                Check("scheduled cleanup completes before cancellation propagates", swept);
+            }
+            Check("cleanup failure preserves successful rotation", await OneShot.ChangeAndSweepAsync(
+                () => Task.FromResult(true), () => throw new IOException("synthetic cache failure")));
             var item = new PhotoItem { Id = "photo", ProviderId = "webb", ProviderName = "Webb",
                 Width = 384, Height = 384, FullUrl = "https://example.test/large.jpg", OriginalTiffUrl = "https://example.test/image.tif" };
             var path = await cache.GetFullInAsync(item, dir.FullName, default);

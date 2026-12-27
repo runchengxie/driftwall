@@ -974,7 +974,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
                                 <TextBlock Text="Install updates automatically" Style="{StaticResource Text.Subheading}" />
-                                <TextBlock Text="Driftwall looks for a new version once a day and installs it in the background while the window is closed, never during a game."
+                                <TextBlock Text="Updates come from Project Max. Installing an upstream release replaces this fork and its Webb features. Turn this off to keep the fork."
                                            Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                             </StackPanel>
                             <ToggleButton Grid.Column="1" Style="{StaticResource Switch}"
@@ -1036,7 +1036,7 @@
                                     <TextBlock Text="{Binding Version}" Style="{StaticResource Text.Caption}"
                                                VerticalAlignment="Center" />
                                 </StackPanel>
-                                <TextBlock Text="A Project Max application, free and open source under the MIT licence. Photo licences vary by source; the source page link on each photo is the authoritative word on what you may do with it."
+                                <TextBlock Text="Independent fork of Driftwall by Project Max (MIT). Check each source page for photo credits and terms."
                                            Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,5,0,0" />
                             </StackPanel>
 

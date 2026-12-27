@@ -12,6 +12,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Documentation contracts
+        shell: pwsh
+        run: |
+          ./tools/check-docs.ps1
+          node --check docs/sky.js
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
@@ -26,10 +32,12 @@ jobs:
         shell: pwsh
         run: dotnet run --project tools\SelfTest -c Release -- --webb
 
+      - name: Dependency audit
+        run: dotnet list Driftwall.slnx package --vulnerable --include-transitive
+
       - name: Self-test
         shell: pwsh
         run: dotnet run --project tools\SelfTest -c Release
-        continue-on-error: true
 
       - uses: actions/upload-artifact@v4
         with:

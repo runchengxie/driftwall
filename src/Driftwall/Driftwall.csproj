@@ -10,14 +10,14 @@
     <AssemblyName>Driftwall</AssemblyName>
     <RootNamespace>Driftwall</RootNamespace>
     <!-- Version-info block Windows shows in Properties > Details, Task Manager and security prompts.
-         Driftwall is a Project Max application; the publisher is the project, the product is the app. -->
+         Retain upstream copyright and identify the independent fork. -->
     <Product>Driftwall</Product>
-    <Company>Project Max</Company>
+    <Company>runchengxie (independent fork)</Company>
     <AssemblyTitle>Driftwall</AssemblyTitle>
     <Description>Desktop wallpaper switcher for Windows: photos from the web and your own folders, on a schedule, on every monitor.</Description>
     <Copyright>Copyright © 2026 Project Max</Copyright>
-    <PackageProjectUrl>https://projectmax-org.github.io/driftwall/</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/projectmax-org/driftwall</RepositoryUrl>
+    <PackageProjectUrl>https://runchengxie.github.io/driftwall/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/runchengxie/driftwall</RepositoryUrl>
     <!-- The only version to edit. AssemblyVersion and FileVersion follow it, and the updater compares
          AssemblyVersion with the release tag, so a stale copy would reinstall the same release forever. -->
     <Version>1.0.5</Version>

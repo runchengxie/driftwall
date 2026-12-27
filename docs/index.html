@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Driftwall · Webb edition for Windows</title>
+  <meta name="description" content="Frame Webb gallery photos across your Windows displays and schedule a daily change.">
+  <link rel="alternate" hreflang="zh-CN" href="zh-CN.html">
+  <link rel="stylesheet" href="site.css">
+  <script src="sky.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="./"><i aria-hidden="true">✳</i> Driftwall</a>
+  <nav><a href="#setup">Setup</a><a href="https://github.com/runchengxie/driftwall">GitHub ↗</a><a lang="zh-CN" href="zh-CN.html">简体中文</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div><small>WEBB EDITION  /  WINDOWS</small>
+    <h1>One sky.<br>Four screens.</h1>
+    <p>Choose a high-resolution ESA/Webb image and move the brightest detail away from the monitor seams.</p>
+    <a class="cta" href="#setup">Build the fork ↓</a>
+    </div>
+    <figure>
+      <div class="screens"><canvas width="1404" height="768" role="img" aria-label="Illustrated star field across four portrait displays"></canvas></div>
+      <figcaption><span>Illustration · 4680 × 2560</span><label>Framing <input type="range" min="-100" max="100" value="0"></label></figcaption>
+    </figure>
+  </section>
+  <section class="features">
+    <article><small>01 / SOURCE</small><h2>Beyond the RSS feed</h2>
+    <p>The original app includes Webb RSS. This fork also checks the gallery for original TIFFs and large JPEGs that cover the desktop at native resolution.</p>
+    <a href="https://github.com/runchengxie/driftwall/blob/main/docs/SOURCES.md#webb">Image selection ↗</a></article>
+    <article><small>02 / FRAMING</small><h2>Keep detail in view</h2>
+    <p>Adjust the crop and save it for this layout. Rotation also compares recent Webb thumbnails to skip similar crops. The slider above demonstrates framing with an illustration.</p>
+    <a href="https://github.com/runchengxie/driftwall/blob/main/docs/SOURCES.md">Framing and credits ↗</a></article>
+    <article><small>03 / SCHEDULE</small><h2>Change once a day</h2>
+    <p>Run --rotate-once from Task Scheduler without a resident tray app. Optionally send the primary display’s image to the lock screen, where others may see it.</p>
+    <a href="https://github.com/runchengxie/driftwall/blob/main/docs/guide.md#daily">Set a schedule ↗</a></article>
+  </section>
+  <section id="setup">
+    <div><small>GET STARTED</small><h2>Build on Windows</h2>
+    <p>Use Windows 10 version 2004 or later and the .NET 10 SDK. This independent fork has no published installer.</p>
+    <a href="https://github.com/runchengxie/driftwall/blob/main/docs/guide.md">Full setup guide ↗</a></div>
+    <div><pre><code>git clone https://github.com/runchengxie/driftwall.git
+cd driftwall
+.\build.ps1
+.\dist\Driftwall.exe</code></pre>
+    <p>Disable “Install updates automatically” to keep this fork. The updater points to Project Max. In Browse, add ESA/Webb HD to rotation.</p></div>
+  </section>
+</main>
+<footer><span>Independent fork of <a href="https://github.com/projectmax-org/driftwall">Project Max / Driftwall</a></span><a href="LICENSE.txt">© 2026 Project Max · MIT</a></footer>
+</body>
+</html>
