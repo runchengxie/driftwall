@@ -22,6 +22,10 @@ jobs:
         shell: pwsh
         run: .\build.ps1 -Installer
 
+      - name: Offline Webb and scheduled cache tests
+        shell: pwsh
+        run: dotnet run --project tools\SelfTest -c Release -- --webb
+
       - name: Self-test
         shell: pwsh
         run: dotnet run --project tools\SelfTest -c Release

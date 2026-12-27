@@ -32,6 +32,7 @@ public sealed class ImageCache
 
     private long _bytesWrittenSinceSweep;
     private int _sweeping;
+    private readonly object _sweepLock = new();
 
     public ImageCache(HttpClient http, int maxConcurrentDownloads = 4)
     {
@@ -327,9 +328,15 @@ public sealed class ImageCache
     /// <summary>Deletes least-recently-used files until the directory is back under budget.</summary>
     public void Sweep(string directory)
     {
+        lock (_sweepLock) SweepLocked(directory);
+    }
+
+    private void SweepLocked(string directory)
+    {
         try
         {
-            var files = new DirectoryInfo(directory).GetFiles();
+            var files = new DirectoryInfo(directory).GetFiles()
+                .Where(f => !f.Extension.Equals(".part", StringComparison.OrdinalIgnoreCase)).ToArray();
             long total = files.Sum(f => f.Length);
             if (total <= MaxBytes) return;
 

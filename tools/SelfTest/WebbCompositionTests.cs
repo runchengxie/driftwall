@@ -44,6 +44,19 @@ internal static partial class Program
 
             using var handler = new OriginalFixture(EncodeTest(photo, new TiffBitmapEncoder()), EncodeTest(photo, new JpegBitmapEncoder()));
             using var http = new HttpClient(handler);
+            var daily = dir.CreateSubdirectory("daily").FullName;
+            var partial = Path.Combine(daily, "active.jpg.part");
+            File.WriteAllBytes(partial, new byte[200]);
+            for (int day = 0; day < 21; day++)
+            {
+                var fresh = new ImageCache(http) { MaxBytes = 100 };
+                File.WriteAllBytes(Path.Combine(daily, $"{day}.jpg"), new byte[5]);
+                bool changed = await OneShot.ChangeAndSweepAsync(
+                    () => Task.FromResult(day != 20), () => fresh.Sweep(daily));
+                if (day == 19) Check("retain daily photos at budget", Directory.GetFiles(daily, "*.jpg").Length == 20);
+                if (day == 20) Check("failed rotation also sweeps before returning",
+                    !changed && Directory.GetFiles(daily, "*.jpg").Length == 16 && File.Exists(partial));
+            }
             var cache = new ImageCache(http);
             var item = new PhotoItem { Id = "photo", ProviderId = "webb", ProviderName = "Webb",
                 Width = 384, Height = 384, FullUrl = "https://example.test/large.jpg", OriginalTiffUrl = "https://example.test/image.tif" };

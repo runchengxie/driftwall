@@ -23,9 +23,21 @@ internal static class OneShot
             oneShot: true);
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(8));
         Log.Info("One-shot wallpaper change requested.");
-        bool changed = await rotation.NextAsync(deadline.Token);
+        bool changed = await ChangeAndSweepAsync(() => rotation.NextAsync(deadline.Token), cache.SweepAll);
         Log.Info(changed ? "One-shot wallpaper change completed." : "No wallpaper applied.");
         return changed;
+    }
+
+    // Small daily downloads never reach the in-process sweep threshold. Finish eviction
+    // before exiting or acknowledging the request, even when rotation fails.
+    internal static async Task<bool> ChangeAndSweepAsync(Func<Task<bool>> change, Action sweep)
+    {
+        try { return await change(); }
+        finally
+        {
+            try { await Task.Run(sweep); }
+            catch (Exception ex) { Log.Warn("Scheduled cache cleanup failed.", ex); }
+        }
     }
 
     // The UI owns the cache and rotation history when it is open. Ask it to make the
