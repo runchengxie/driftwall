@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Driftwall · Windows Webb 版</title>
+  <meta name="description" content="为 Windows 多屏桌面挑选 Webb 高清图片，调整跨屏构图，设置每天定时换图。">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="stylesheet" href="site.css">
+  <script src="sky.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="./zh-CN.html"><i aria-hidden="true">✳</i> Driftwall</a>
+  <nav><a href="#setup">开始使用</a><a href="https://github.com/runchengxie/driftwall">GitHub ↗</a><a lang="en" href="index.html">English</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div><small>WEBB 版  /  WINDOWS</small>
+    <h1>一片星空，<br>横跨四屏。</h1>
+    <p>从 ESA/Webb 高清图库选一张照片，调整取景，让最亮的星云避开屏幕拼缝。</p>
+    <a class="cta" href="#setup">从源码构建 ↓</a>
+    </div>
+    <figure>
+      <div class="screens"><canvas width="1404" height="768" role="img" aria-label="四块竖屏上的星空示意图"></canvas></div>
+      <figcaption><span>示意图 · 4680 × 2560</span><label>取景 <input type="range" min="-100" max="100" value="0"></label></figcaption>
+    </figure>
+  </section>
+  <section class="features">
+    <article><small>01 / 来源</small><h2>从图库获取原图</h2>
+    <p>原版已有 Webb RSS。本版还会从图库查找原始 TIFF 和大尺寸 JPEG，检查宽高能否覆盖桌面的实际像素。</p>
+    <a href="https://github.com/runchengxie/driftwall/blob/main/docs/SOURCES.zh-CN.md#webb">选图规则 ↗</a></article>
+    <article><small>02 / 构图</small><h2>把细节留在屏内</h2>
+    <p>可以按屏幕布局保存裁剪。轮换时还会对比近期 Webb 图片的缩略图，过滤相似裁剪。上方滑块用原创示意图演示取景。</p>
+    <a href="https://github.com/runchengxie/driftwall/blob/main/docs/SOURCES.zh-CN.md">取景与署名 ↗</a></article>
+    <article><small>03 / 定时</small><h2>每天按时换图</h2>
+    <p>任务计划程序调用 --rotate-once 即可换图，无需托盘常驻。可选择将主屏图片同步到锁屏，登录前他人也可能看见。</p>
+    <a href="https://github.com/runchengxie/driftwall/blob/main/docs/guide.zh-CN.md#daily">设置计划任务 ↗</a></article>
+  </section>
+  <section id="setup">
+    <div><small>开始使用</small><h2>在 Windows 上构建</h2>
+    <p>需要 Windows 10 2004 或更高版本及 .NET 10 SDK。这个独立维护的版本暂未发布安装包。</p>
+    <a href="https://github.com/runchengxie/driftwall/blob/main/docs/guide.zh-CN.md">完整配置指南 ↗</a></div>
+    <div><pre><code>git clone https://github.com/runchengxie/driftwall.git
+cd driftwall
+.\build.ps1
+.\dist\Driftwall.exe</code></pre>
+    <p>请关闭 Install updates automatically，避免 Project Max 的上游更新覆盖本版。打开 Browse，将 ESA/Webb HD 加入轮换。</p></div>
+  </section>
+</main>
+<footer><span>独立维护，源自 <a href="https://github.com/projectmax-org/driftwall">Project Max / Driftwall</a></span><a href="LICENSE.txt">© 2026 Project Max · MIT</a></footer>
+</body>
+</html>

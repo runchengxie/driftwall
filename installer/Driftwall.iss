@@ -29,10 +29,10 @@
 
 #define AppName "Driftwall"
 #define AppExe "Driftwall.exe"
-; Driftwall is a Project Max application: the project is the publisher, the app is the product.
-#define AppPublisher "Project Max"
-#define AppUrl "https://projectmax-org.github.io/driftwall/"
-#define AppRepo "https://github.com/projectmax-org/driftwall"
+; Identify this fork separately from the original copyright holder.
+#define AppPublisher "runchengxie (independent fork)"
+#define AppUrl "https://runchengxie.github.io/driftwall/"
+#define AppRepo "https://github.com/runchengxie/driftwall"
 #define AppCopyright "Copyright © 2026 Project Max"
 
 [Setup]
@@ -42,9 +42,9 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppPublisher}
-AppPublisherURL=https://projectmax-org.github.io
-AppSupportURL={#AppRepo}/issues
-AppUpdatesURL={#AppRepo}/releases
+AppPublisherURL={#AppUrl}
+AppSupportURL={#AppRepo}/blob/main/CONTRIBUTING.md
+AppUpdatesURL={#AppRepo}/blob/main/docs/guide.md
 AppCopyright={#AppCopyright}
 
 ; What Windows shows for the setup exe itself in Properties > Details and in security prompts.

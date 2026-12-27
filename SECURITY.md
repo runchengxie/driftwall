@@ -1,13 +1,9 @@
 # Security
 
-Driftwall runs as the signed-in user, talks to photo providers over HTTPS, and stores API keys
-encrypted with DPAPI so a copied `settings.json` does not leak them. It has no network listener and
-no update mechanism that executes code.
+[简体中文](SECURITY.zh-CN.md)
 
-If you find something that undermines any of that, please report it privately rather than in a
-public issue: use GitHub's **Report a vulnerability** button on the repository's Security tab.
-You will get an acknowledgement within a few days and a fix or a clear answer as soon as one exists.
+Use the fork's [security tab](https://github.com/runchengxie/driftwall/security) for private reporting when available. Do not put secrets or vulnerability details in public issues. For upstream findings, see [Project Max's security policy](https://github.com/projectmax-org/driftwall/security/policy).
 
-Things that are not security issues: a provider serving an image you did not like, a provider's
-rate limit, or the "Unknown publisher" warning on an unsigned build (see the README for why that
-appears).
+Driftwall runs as the signed-in user. API keys use Windows DPAPI. Treat settings, logs, image history and custom feed URLs as private. Lock screen sync exposes the chosen image before sign-in.
+
+The built-in updater can download and run upstream releases. Automatic installation is enabled by default. Disable it to keep this fork and review the source before rebuilding. See [setup](docs/guide.md).

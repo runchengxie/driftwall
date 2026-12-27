@@ -6,7 +6,7 @@ namespace Driftwall.SelfTest;
 
 internal static partial class Program
 {
-    // No network, cache writes, desktop changes or account required.
+    // Synthetic HTTP responses and temporary cache files. No live desktop or account required.
     private static async Task<int> TestWebbAsync()
     {
         using var handler = new WebbFixture();
