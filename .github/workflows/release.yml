@@ -25,9 +25,19 @@ jobs:
       - name: Check the tag matches the project version
         shell: pwsh
         run: |
-          $tag = '${{ github.ref_name }}'.TrimStart('v')
+          $tag = $env:GITHUB_REF_NAME
           $version = ([xml](Get-Content src/Driftwall/Driftwall.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
-          if ($tag -ne $version) { throw "Tag $tag does not match <Version> $version in Driftwall.csproj. Bump the csproj first." }
+          if ($tag -cne "v$version") { throw "Tag $tag must match v$version." }
+
+      - name: Verify the tagged source before signing
+        shell: pwsh
+        run: |
+          ./tools/check-docs.ps1
+          node --check docs/sky.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet run --project tools/SelfTest -c Release -- --webb
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet run --project tools/SelfTest -c Release
 
       # Optional code signing, two routes; with neither configured the release is simply unsigned.
       # See installer/build-installer.ps1 for certificate and signing requirements.
@@ -79,8 +89,9 @@ jobs:
         with:
           name: Driftwall ${{ github.ref_name }}
           generate_release_notes: true
-          # The fork's built-in updater currently reads upstream releases only.
+          # The fork updater only accepts stable vMAJOR.MINOR.PATCH releases.
           prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true
           files: |
             dist/DriftwallSetup-*.exe
             dist/Driftwall.exe

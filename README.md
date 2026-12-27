@@ -11,7 +11,7 @@ The upstream application already supports RSS (including Webb), spanning and int
 .\dist\Driftwall.exe
 ```
 
-Disable **Install updates automatically** in Settings to keep the fork. The updater still targets upstream. Both builds share the same user settings. Exit any other instance before opening this build.
+This build checks [stable fork releases](https://github.com/runchengxie/driftwall/releases) only. Older builds may still check Project Max. Exit them before switching. Both applications share settings. Turn off **Install updates automatically** if you prefer manual installation.
 
 Choose **Browse → ESA/Webb HD** and add it to rotation. For a fixed daily time, follow the [Task Scheduler instructions](docs/guide.md#daily). No fork installer is published here.
 

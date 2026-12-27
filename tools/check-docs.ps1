@@ -21,12 +21,16 @@ try {
         }
     }
     if ((Get-FileHash LICENSE).Hash -ne (Get-FileHash docs/LICENSE.txt).Hash) { throw 'Pages license mismatch' }
+    $updater = Get-Content src/Driftwall/Core/UpdateService.cs -Raw
+    if (!$updater.Contains('Repository = "runchengxie/driftwall"')) { throw 'Unexpected update channel' }
     foreach ($path in @('src/Driftwall/Driftwall.csproj', 'installer/Driftwall.iss',
         'src/Driftwall/UI/ViewModels/SettingsViewModel.cs')) {
         $content = Get-Content -LiteralPath $path -Raw
-        foreach ($url in @('https://runchengxie.github.io/driftwall/', 'https://github.com/runchengxie/driftwall')) {
-            if (!$content.Contains($url)) { throw "$path missing $url" }
+        if (!$content.Contains('https://runchengxie.github.io/driftwall/')) { throw "$path missing fork site" }
+        if ($path.EndsWith('SettingsViewModel.cs')) {
+            if (!$content.Contains('"https://github.com/" + UpdateService.Repository')) { throw 'Source link must follow the update channel' }
         }
+        elseif (!$content.Contains('https://github.com/runchengxie/driftwall')) { throw "$path missing fork repository" }
     }
     $settings = Get-Content src/Driftwall/Core/AppSettings.cs -Raw
     $switch = Get-Content src/Driftwall/Core/OneShot.cs -Raw

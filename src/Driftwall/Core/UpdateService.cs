@@ -50,7 +50,7 @@ public sealed record UpdateInfo(
 /// </summary>
 public sealed class UpdateService : IDisposable
 {
-    public const string Repository = "projectmax-org/driftwall";
+    public const string Repository = "runchengxie/driftwall";
     public static readonly string ReleasesUrl = $"https://github.com/{Repository}/releases";
 
     private static readonly TimeSpan FirstCheckDelay = TimeSpan.FromMinutes(2);
@@ -239,14 +239,15 @@ public sealed class UpdateService : IDisposable
             State = UpdateState.Checking;
             Message = "Checking for updates...";
 
-            var latest = await FetchLatestAsync(ct).ConfigureAwait(false);
+            var latest = await FetchLatestAsync(_http, ct).ConfigureAwait(false);
             _settings.Update(s => s.LastUpdateCheckUtc = DateTimeOffset.UtcNow);
 
             if (latest is null)
             {
                 Available = null;
+                DiscardDownload();
                 State = UpdateState.UpToDate;
-                Message = "No release found yet.";
+                Message = "No eligible release found for this fork.";
                 return null;
             }
 
@@ -295,7 +296,7 @@ public sealed class UpdateService : IDisposable
         }
     }
 
-    private async Task<UpdateInfo?> FetchLatestAsync(CancellationToken ct)
+    internal static async Task<UpdateInfo?> FetchLatestAsync(HttpClient http, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repository}/releases/latest");
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
@@ -303,7 +304,7 @@ public sealed class UpdateService : IDisposable
 
         // The small body is read as part of the request, so HttpClient's timeout covers it as well:
         // a connection that stalls half-way through cannot leave the check waiting for ever.
-        using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseContentRead, ct).ConfigureAwait(false);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseContentRead, ct).ConfigureAwait(false);
         if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
         response.EnsureSuccessStatusCode();
 
@@ -311,11 +312,12 @@ public sealed class UpdateService : IDisposable
         using var json = await JsonDocument.ParseAsync(stream, default, ct).ConfigureAwait(false);
         var root = json.RootElement;
 
-        // A pre-release tag such as v1.1.0-beta published as the latest release is not "no release",
-        // and saying so would hide why nothing is offered.
+        if ((root.TryGetProperty("draft", out var draft) && draft.GetBoolean()) ||
+            (root.TryGetProperty("prerelease", out var preview) && preview.GetBoolean())) return null;
+
         var tag = root.GetProperty("tag_name").GetString() ?? string.Empty;
-        if (!Version.TryParse(tag.TrimStart('v', 'V'), out var version)) throw new UnreadableReleaseException(tag);
-        version = new Version(version.Major, Math.Max(0, version.Minor), Math.Max(0, version.Build));
+        if (!Version.TryParse(tag.TrimStart('v'), out var version) || version.Build < 0 ||
+            version.Revision >= 0 || tag != $"v{version}") throw new UnreadableReleaseException(tag);
 
         string? installerName = null, installerUrl = null, portableName = null, portableUrl = null, sumsUrl = null;
         if (root.TryGetProperty("assets", out var assets))
@@ -324,7 +326,8 @@ public sealed class UpdateService : IDisposable
             {
                 var name = asset.GetProperty("name").GetString() ?? string.Empty;
                 var url = asset.GetProperty("browser_download_url").GetString() ?? string.Empty;
-                if (name.StartsWith("DriftwallSetup-", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                if (url != $"{ReleasesUrl}/download/{tag}/{name}") continue;
+                if (name == $"DriftwallSetup-{version}.exe")
                 {
                     installerName = name;
                     installerUrl = url;
@@ -341,11 +344,11 @@ public sealed class UpdateService : IDisposable
             }
         }
 
-        if (installerUrl is null || portableUrl is null) return null;
+        if (installerUrl is null || portableUrl is null || sumsUrl is null) return null;
 
         return new UpdateInfo(
             version, tag,
-            root.TryGetProperty("html_url", out var html) ? html.GetString() ?? ReleasesUrl : ReleasesUrl,
+            $"{ReleasesUrl}/tag/{tag}",
             root.TryGetProperty("body", out var body) ? body.GetString() ?? string.Empty : string.Empty,
             installerName!, installerUrl, portableName!, portableUrl, sumsUrl);
     }

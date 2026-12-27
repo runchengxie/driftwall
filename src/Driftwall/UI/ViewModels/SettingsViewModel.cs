@@ -630,9 +630,9 @@ public sealed class SettingsViewModel : ViewModelBase
                 ? $"{(int)ago.TotalHours} h ago"
                 : $"{(int)ago.TotalDays} d ago";
 
-    /// <summary>Fork documentation and source. UpdateService tracks upstream separately.</summary>
+    /// <summary>Documentation and source for the same fork that publishes updates.</summary>
     public const string WebsiteUrl = "https://runchengxie.github.io/driftwall/";
-    public const string RepositoryUrl = "https://github.com/runchengxie/driftwall";
+    public const string RepositoryUrl = "https://github.com/" + UpdateService.Repository;
     public ICommand ResetSourcesCommand { get; }
 
     // ---------------- actions ----------------
